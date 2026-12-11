@@ -1,0 +1,26 @@
+[
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-mergeDebugResources-35:\\layout\\item_root.xml",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\layout\\item_root.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-mergeDebugResources-35:\\layout\\widget_dir_http.xml",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\layout\\widget_dir_http.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-mergeDebugResources-35:\\layout\\activity_widget_config.xml",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\layout\\activity_widget_config.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-mergeDebugResources-35:\\layout\\activity_main.xml",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\layout\\activity_main.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-mergeDebugResources-35:\\layout\\widget_line.xml",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\layout\\widget_line.xml"
+    },
+    {
+        "merged": "com.dirhttp.app-mergeDebugResources-35:/layout/activity_widget_config.xml",
+        "source": "com.dirhttp.app-main-38:/layout/activity_widget_config.xml"
+    }
+]

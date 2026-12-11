@@ -1,0 +1,122 @@
+[
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\layout_item_root.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\layout\\item_root.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_widget_refresh_background.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\widget_refresh_background.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\mipmap-anydpi-v26\\ic_launcher.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_bg_icon_circle.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\bg_icon_circle.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_ic_folder.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\ic_folder.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_ic_widget_logo.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\ic_widget_logo.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_ic_launcher_foreground.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "com.dirhttp.app-debug-36:/layout_activity_widget_config.xml.flat",
+        "source": "com.dirhttp.app-main-38:/layout/activity_widget_config.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_ic_warning.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\ic_warning.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\mipmap-anydpi-v26\\ic_launcher_round.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\xml_app_widget_info.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\xml\\app_widget_info.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_ic_refresh.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\ic_refresh.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\layout_widget_line.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\layout\\widget_line.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_bg_status_dot_starting.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\bg_status_dot_starting.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_ic_delete.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\ic_delete.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_bg_status_dot_error.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\bg_status_dot_error.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_ic_add.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\ic_add.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\layout_activity_main.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\layout\\activity_main.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_ic_widget.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\ic_widget.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_bg_status_dot_stopped.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\bg_status_dot_stopped.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_bg_code_block.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\bg_code_block.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_bg_status_dot_running.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\bg_status_dot_running.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_widget_background.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\widget_background.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_ic_copy.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\ic_copy.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_ic_server.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\ic_server.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\layout_activity_widget_config.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\layout\\activity_widget_config.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_ic_stat_server.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\ic_stat_server.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\layout_widget_dir_http.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\layout\\widget_dir_http.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_ic_code.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\ic_code.xml"
+    },
+    {
+        "merged": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-debug-36:\\drawable_ic_close.xml.flat",
+        "source": "C:\\Users\\92892\\.gradle\\daemon\\9.0.0\\com.dirhttp.app-main-38:\\drawable\\ic_close.xml"
+    }
+]

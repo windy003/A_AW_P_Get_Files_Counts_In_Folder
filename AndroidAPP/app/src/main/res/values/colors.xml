@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="md_primary">#006B5D</color>
+    <color name="md_on_primary">#FFFFFF</color>
+    <color name="md_primary_container">#9EF2DF</color>
+    <color name="md_on_primary_container">#00201B</color>
+    <color name="md_secondary">#4A635D</color>
+    <color name="md_on_secondary">#FFFFFF</color>
+    <color name="md_secondary_container">#CCE8E1</color>
+    <color name="md_on_secondary_container">#06201B</color>
+    <color name="md_surface">#F5FBF8</color>
+    <color name="md_on_surface">#171D1B</color>
+    <color name="md_surface_variant">#DAE5E1</color>
+    <color name="md_on_surface_variant">#3F4946</color>
+    <color name="md_outline">#6F7975</color>
+    <color name="md_outline_variant">#C2D1CB</color>
+    <color name="md_card">#FFFFFF</color>
+    <color name="md_card_alt">#EAF4F0</color>
+    <color name="md_code_bg">#E3F1EC</color>
+    <color name="md_error">#BA1A1A</color>
+    <color name="md_status_running">#14805C</color>
+    <color name="md_status_starting">#A86500</color>
+    <color name="md_status_stopped">#77857F</color>
+
+    <color name="ic_launcher_background">#006B5D</color>
+
+    <color name="widget_bg">#FFFFFF</color>
+    <color name="widget_stroke">#EAE3DC</color>
+    <color name="widget_text">#241F1B</color>
+    <color name="widget_line_text">#1565C0</color>
+    <color name="widget_value_text">#D32F2F</color>
+    <color name="widget_chronometer_text">#D32F2F</color>
+    <color name="widget_header">#E65100</color>
+</resources>
