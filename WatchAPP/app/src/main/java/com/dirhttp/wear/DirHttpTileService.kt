@@ -1,6 +1,5 @@
 package com.dirhttp.wear
 
-import android.text.format.DateUtils
 import androidx.concurrent.futures.ResolvableFuture
 import androidx.wear.protolayout.ActionBuilders
 import androidx.wear.protolayout.ColorBuilders
@@ -10,10 +9,15 @@ import androidx.wear.protolayout.ModifiersBuilders
 import androidx.wear.protolayout.ResourceBuilders
 import androidx.wear.protolayout.StateBuilders
 import androidx.wear.protolayout.TimelineBuilders
+import androidx.wear.protolayout.TypeBuilders
+import androidx.wear.protolayout.expression.DynamicBuilders.DynamicInstant
+import androidx.wear.protolayout.expression.DynamicBuilders.DynamicInt32
+import androidx.wear.protolayout.expression.DynamicBuilders.DynamicString
 import androidx.wear.tiles.RequestBuilders
 import androidx.wear.tiles.TileBuilders
 import androidx.wear.tiles.TileService
 import com.google.common.util.concurrent.ListenableFuture
+import java.time.Instant
 
 /**
  * Wear OS 磁贴（Tile），相当于手表上的桌面小部件。
@@ -117,20 +121,8 @@ class DirHttpTileService : TileService() {
             }
         }
 
-        val seconds = if (snapshot.lastRefreshAt > 0L) {
-            ((System.currentTimeMillis() - snapshot.lastRefreshAt) / 1_000L)
-                .coerceAtLeast(0L)
-        } else {
-            0L
-        }
         column.addContent(spacer(2f))
-        column.addContent(
-            text(
-                DateUtils.formatElapsedTime(seconds),
-                12f,
-                COLOR_CHRONO
-            )
-        )
+        column.addContent(chronometerText(snapshot.lastRefreshAt))
         column.addContent(spacer(4f))
         column.addContent(
             refreshButton(
@@ -239,6 +231,78 @@ class DirHttpTileService : TileService() {
             .build()
     }
 
+    /**
+     * Tile 不会像普通 View 那样每秒重绘；这里使用 ProtoLayout 的实时时间表达式，
+     * 让计时器在手表上自动走动，只有手动刷新后 lastRefreshAt 变化时才会归零。
+     */
+    private fun chronometerText(
+        lastRefreshAt: Long
+    ): LayoutElementBuilders.Text {
+        val style = fontStyle(12f, COLOR_CHRONO)
+        if (lastRefreshAt <= 0L) {
+            return LayoutElementBuilders.Text.Builder()
+                .setText(STATIC_ZERO_TIME)
+                .setFontStyle(style)
+                .setMultilineAlignment(
+                    LayoutElementBuilders.TEXT_ALIGN_CENTER
+                )
+                .build()
+        }
+
+        val start = DynamicInstant.withSecondsPrecision(
+            Instant.ofEpochSecond(lastRefreshAt / 1_000L)
+        )
+        val now = DynamicInstant.platformTimeWithSecondsPrecision()
+        val duration = start.durationUntil(now)
+        val totalSeconds = duration.toIntSeconds()
+        val totalMinutes = totalSeconds.div(60)
+        val hours = totalMinutes.div(60)
+        val minutes = totalMinutes.rem(60)
+        val seconds = totalSeconds.rem(60)
+
+        val dynamicText = twoDigits(hours)
+            .concat(DynamicString.constant(":"))
+            .concat(twoDigits(minutes))
+            .concat(DynamicString.constant(":"))
+            .concat(twoDigits(seconds))
+
+        // StringProp 必须同时有静态回退值，否则 build() 会抛异常。
+        val fallbackSeconds = (
+            (System.currentTimeMillis() - lastRefreshAt) / 1_000L
+        ).coerceAtLeast(0L)
+        val fallbackText = String.format(
+            java.util.Locale.US,
+            "%02d:%02d:%02d",
+            fallbackSeconds / 3600L,
+            (fallbackSeconds % 3600L) / 60L,
+            fallbackSeconds % 60L
+        )
+
+        return LayoutElementBuilders.Text.Builder()
+            .setText(
+                TypeBuilders.StringProp.Builder()
+                    .setValue(fallbackText)
+                    .setDynamicValue(dynamicText)
+                    .build()
+            )
+            .setLayoutConstraintsForDynamicText(
+                TypeBuilders.StringLayoutConstraint.Builder(STATIC_ZERO_TIME)
+                    .setAlignment(LayoutElementBuilders.TEXT_ALIGN_CENTER)
+                    .build()
+            )
+            .setFontStyle(style)
+            .setMultilineAlignment(LayoutElementBuilders.TEXT_ALIGN_CENTER)
+            .build()
+    }
+
+    private fun twoDigits(value: DynamicInt32): DynamicString {
+        return value.format(
+            DynamicInt32.IntFormatter.Builder()
+                .setMinIntegerDigits(2)
+                .build()
+        )
+    }
+
     private fun text(
         value: String,
         sizeSp: Float,
@@ -273,7 +337,8 @@ class DirHttpTileService : TileService() {
     companion object {
         private const val RESOURCES_VERSION = "1"
         private const val REFRESH_CLICKABLE_ID = "refresh"
-        private const val FRESHNESS_INTERVAL_MS = 60_000L
+        private const val FRESHNESS_INTERVAL_MS = 0L
+        private const val STATIC_ZERO_TIME = "00:00:00"
 
         private val COLOR_WATCH_BG = 0xFF0B0F0E.toInt()
         private val COLOR_BACKGROUND = 0xFFFFFFFF.toInt()
