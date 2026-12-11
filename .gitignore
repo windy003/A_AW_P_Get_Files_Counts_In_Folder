@@ -3,3 +3,13 @@ AndroidAPP/.gradle/
 AndroidAPP/.gradle/
 AndroidAPP/build/
 AndroidAPP/app/build/
+
+PythonAPP/__pycache__/
+PythonAPP/*.pyc
+PythonAPP/.venv/
+PythonAPP/app.log
+PythonAPP/app.log.*
+PythonAPP/settings.ini
+PythonAPP/config.json.tmp
+PythonAPP/run_Files_Counts_In_Folder.cmd
+PythonAPP/run_In_Terminal.cmd

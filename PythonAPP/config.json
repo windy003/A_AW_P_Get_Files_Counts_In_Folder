@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "configs": [
+    {
+      "id": "default-1",
+      "name": "s20u",
+      "apiUrl": "http://192.168.2.8:8080/api/roots/47d444f7ea43"
+    },
+    {
+      "id": "default-2",
+      "name": "s20u",
+      "apiUrl": "http://192.168.2.130:8080/api/roots/47d444f7ea43"
+    },
+    {
+      "id": "default-3",
+      "name": "s22u",
+      "apiUrl": "http://192.168.2.135:8081/api/roots/47d444f7ea43"
+    },
+    {
+      "id": "default-4",
+      "name": "三",
+      "apiUrl": "http://192.168.2.94:8081/api/roots/47d444f7ea43"
+    }
+  ]
+}
