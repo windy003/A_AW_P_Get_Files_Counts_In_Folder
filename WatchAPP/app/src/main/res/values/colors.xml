@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="watch_bg">#0B0F0E</color>
+    <color name="widget_bg">#FFFFFF</color>
+    <color name="widget_stroke">#EAE3DC</color>
+    <color name="widget_header">#E65100</color>
+    <color name="widget_name">#1565C0</color>
+    <color name="widget_value">#D32F2F</color>
+    <color name="widget_chrono">#D32F2F</color>
+    <color name="widget_muted">#6F7975</color>
+    <color name="widget_status_error">#B3261E</color>
+    <color name="accent">#006B5D</color>
+    <color name="accent_pressed">#005247</color>
+    <color name="ic_launcher_background">#006B5D</color>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">目录 HTTP</string>
+    <string name="widget_header">文件夹文件数</string>
+    <string name="tile_label">文件夹文件数</string>
+    <string name="refresh">刷新</string>
+    <string name="refreshing">刷新中…</string>
+    <string name="refresh_description">刷新文件数量</string>
+    <string name="no_configs">还没有配置</string>
+    <string name="chrono_initial">00:00</string>
+    <string name="status_tap_refresh">点击刷新获取文件数</string>
+    <string name="status_partial">%1$d 个接口连接失败</string>
+    <string name="status_failed">刷新失败，请检查网络</string>
+</resources>

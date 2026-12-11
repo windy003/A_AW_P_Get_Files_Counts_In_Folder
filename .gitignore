@@ -4,6 +4,13 @@ AndroidAPP/.gradle/
 AndroidAPP/build/
 AndroidAPP/app/build/
 
+WatchAPP/.idea/
+WatchAPP/.gradle/
+WatchAPP/.gradle/
+WatchAPP/build/
+WatchAPP/app/build/
+
+
 PythonAPP/__pycache__/
 PythonAPP/*.pyc
 PythonAPP/.venv/
