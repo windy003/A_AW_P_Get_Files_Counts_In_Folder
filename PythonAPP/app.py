@@ -1205,7 +1205,7 @@ class CountLine(QWidget):
         painter.setFont(self._font)
 
         name_text = f"{self.row_data.name}:"
-        value_text = "--" if self._count is None else str(self._count)
+        value_text = "-" if self._count is None else str(self._count)
         value_width = metrics.horizontalAdvance(value_text)
         available_name_width = max(
             0, self.width() - value_width - 6
@@ -1228,6 +1228,7 @@ class CountLine(QWidget):
 
 class DesktopWidget(QWidget):
     hidden_to_tray = pyqtSignal()
+    restart_requested = pyqtSignal()
 
     def __init__(
         self,
@@ -1474,9 +1475,10 @@ class DesktopWidget(QWidget):
 
     def _show_context_menu(self, global_pos: QPoint) -> None:
         menu = QMenu(self)
-        refresh_action = menu.addAction("刷新数据")
+        refresh_action = menu.addAction("刷新(&S)")
         config_action = menu.addAction("配置…")
         menu.addSeparator()
+        restart_action = menu.addAction("重启(&R)")
         hide_action = menu.addAction("隐藏到托盘")
 
         chosen = menu.exec(global_pos)
@@ -1484,6 +1486,8 @@ class DesktopWidget(QWidget):
             self.refresh_all()
         elif chosen is config_action:
             self.open_config_manager()
+        elif chosen is restart_action:
+            self.restart_requested.emit()
         elif chosen is hide_action:
             self.hide_dashboard()
 
@@ -1915,6 +1919,7 @@ class TrayController(QObject):
         self.store = ConfigStore(CONFIG_PATH)
         self.window = DesktopWidget(self.store, self.app_icon, self.settings)
         self.window.hidden_to_tray.connect(self._on_hidden_to_tray)
+        self.window.restart_requested.connect(self.restart)
 
         self.tray = QSystemTrayIcon(self.app_icon, self)
         self.tray.setToolTip(f"{APP_NAME} · 文件夹文件数")
