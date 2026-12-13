@@ -1681,14 +1681,18 @@ class DesktopWidget(QWidget):
         if row_id not in self._line_widgets:
             return
 
+        line = self._line_widgets.get(row_id)
         if error:
             logger.debug("%s 读取失败：%s", row_id, error)
             self._errors[row_id] = error
+            # 读取失败（超时、无法连接、无有效数量等）时显示 "-"，不保留旧值。
+            self._counts[row_id] = None
+            if line is not None:
+                line.set_count(None)
         else:
             logger.debug("%s 读取成功：%s", row_id, count)
             self._counts[row_id] = count
             self._errors.pop(row_id, None)
-            line = self._line_widgets.get(row_id)
             if line is not None:
                 line.set_count(count)
 
