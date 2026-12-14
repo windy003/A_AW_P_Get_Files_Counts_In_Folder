@@ -87,6 +87,10 @@ ICON_PATH = BASE_DIR / "icon.ico"
 CARD_WIDTH = 252
 SHADOW_MARGIN = 16
 ROW_HEIGHT = 18
+ZOOM_MIN = 0.7
+ZOOM_MAX = 2.5
+ZOOM_STEP = 0.1
+ZOOM_GUTTER = 8  # 卡片右侧额外留出的空间，用来放悬浮的 +/− 按钮
 MIN_WINDOW_WIDTH = 170
 MIN_WINDOW_HEIGHT = 120
 RESIZE_EDGE = 7
@@ -1028,8 +1032,12 @@ class WidgetCard(QFrame):
         self.setAttribute(Qt.WidgetAttribute.WA_Hover, True)
         self.setMouseTracking(True)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-        self.setToolTip("拖动移动 · 拖边框缩放 · 双击配置 · 右键更多操作")
+        self.setToolTip(
+            "拖动移动 · 拖边框缩放 · 悬停后点 +/− 调字号 · "
+            "双击配置 · 右键更多操作"
+        )
         self.scroll_area: QScrollArea | None = None
+        self.row_height = ROW_HEIGHT
         self._drag_offset: QPoint | None = None
         self._resize_edges: Qt.Edge | None = None
         self._resize_start_global: QPoint | None = None
@@ -1132,7 +1140,7 @@ class WidgetCard(QFrame):
             bar = self.scroll_area.verticalScrollBar()
             if bar.maximum() > bar.minimum():
                 steps = event.angleDelta().y() / 120.0
-                bar.setValue(bar.value() - int(steps * ROW_HEIGHT * 3))
+                bar.setValue(bar.value() - int(steps * self.row_height * 3))
                 event.accept()
                 return
         super().wheelEvent(event)
@@ -1182,15 +1190,32 @@ class CountLine(QWidget):
         row: ConfigRow,
         count: int | None,
         parent: QWidget | None = None,
+        font_scale: float = 1.0,
     ) -> None:
         super().__init__(parent)
         self.row_data = row
         self._count = count
-        self._font = QFont("Consolas", 9)
-        self.setFont(self._font)
-        self.setFixedHeight(ROW_HEIGHT)
+        self._font_scale = font_scale
+        self._font = QFont("Consolas")
+        self._apply_font()
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+
+    @property
+    def row_height(self) -> int:
+        return max(12, round(ROW_HEIGHT * self._font_scale))
+
+    def _apply_font(self) -> None:
+        self._font.setPointSizeF(max(5.0, 9.0 * self._font_scale))
+        self.setFont(self._font)
+        self.setFixedHeight(self.row_height)
+
+    def set_font_scale(self, scale: float) -> None:
+        if abs(scale - self._font_scale) < 1e-6:
+            return
+        self._font_scale = scale
+        self._apply_font()
+        self.update()
 
     def set_count(self, count: int | None) -> None:
         if count != self._count:
@@ -1255,6 +1280,9 @@ class DesktopWidget(QWidget):
         self._desktop_hold_until = 0.0
         self._quitting = False
         self._custom_size = False
+        self._font_scale = self._read_font_scale()
+        self._zoom_visible = False
+        self.empty_label: QLabel | None = None
 
         self._network = QNetworkAccessManager(self)
         self._replies: list[QNetworkReply] = []
@@ -1293,6 +1321,9 @@ class DesktopWidget(QWidget):
             app.installEventFilter(self)
 
         self._build_ui()
+        self.card.installEventFilter(self)
+        self._layout_overlay_controls()
+        self._apply_font_scale()
         self.rows = self.store.load()
         self._counts = {row.id: None for row in self.rows}
         self._rebuild_lines()
@@ -1303,7 +1334,10 @@ class DesktopWidget(QWidget):
     def _build_ui(self) -> None:
         outer = QVBoxLayout(self)
         outer.setContentsMargins(
-            SHADOW_MARGIN, SHADOW_MARGIN, SHADOW_MARGIN, SHADOW_MARGIN
+            SHADOW_MARGIN,
+            SHADOW_MARGIN,
+            SHADOW_MARGIN + ZOOM_GUTTER,
+            SHADOW_MARGIN,
         )
         outer.setSpacing(0)
 
@@ -1323,22 +1357,56 @@ class DesktopWidget(QWidget):
         header_row = QHBoxLayout()
         header_row.setContentsMargins(0, 0, 0, 0)
         header_row.setSpacing(0)
-        header_row.addSpacing(14)
 
-        header = QLabel(WIDGET_TITLE, self.card)
-        header.setObjectName("WidgetHeader")
-        header.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        header.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
-        header_row.addWidget(header, 1)
+        self.header = QLabel(WIDGET_TITLE, self.card)
+        self.header.setObjectName("WidgetHeader")
+        self.header.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.header.setAttribute(
+            Qt.WidgetAttribute.WA_TransparentForMouseEvents, True
+        )
+        header_row.addWidget(self.header, 1)
 
-        close_button = QToolButton(self.card)
-        close_button.setObjectName("CloseButton")
-        close_button.setText("✕")
-        close_button.setToolTip("关闭小部件（程序继续留在托盘）")
-        close_button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        close_button.setFixedSize(16, 16)
-        close_button.clicked.connect(self.hide_dashboard)
-        header_row.addWidget(close_button)
+        # 缩放按钮和关闭按钮不占布局空间。关闭按钮浮在卡片右上角；
+        # 缩放按钮是窗口右侧（卡片外）的一条竖排小面板，悬停时出现。
+        self.zoom_box = QWidget(self)
+        self.zoom_box.setObjectName("ZoomPanel")
+        self.zoom_box.setAttribute(
+            Qt.WidgetAttribute.WA_StyledBackground, True
+        )
+        self.zoom_box.setFixedSize(20, 40)
+        zoom_layout = QVBoxLayout(self.zoom_box)
+        zoom_layout.setContentsMargins(1, 1, 1, 1)
+        zoom_layout.setSpacing(2)
+
+        self.zoom_in_button = QToolButton(self.zoom_box)
+        self.zoom_in_button.setObjectName("ZoomButton")
+        self.zoom_in_button.setText("＋")
+        self.zoom_in_button.setFixedSize(18, 18)
+        self.zoom_in_button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.zoom_in_button.clicked.connect(
+            lambda: self._change_font_scale(ZOOM_STEP)
+        )
+
+        self.zoom_out_button = QToolButton(self.zoom_box)
+        self.zoom_out_button.setObjectName("ZoomButton")
+        self.zoom_out_button.setText("−")
+        self.zoom_out_button.setFixedSize(18, 18)
+        self.zoom_out_button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.zoom_out_button.clicked.connect(
+            lambda: self._change_font_scale(-ZOOM_STEP)
+        )
+
+        zoom_layout.addWidget(self.zoom_in_button)
+        zoom_layout.addWidget(self.zoom_out_button)
+        self.zoom_box.hide()
+
+        self.close_button = QToolButton(self.card)
+        self.close_button.setObjectName("CloseButton")
+        self.close_button.setText("✕")
+        self.close_button.setToolTip("关闭小部件（程序继续留在托盘）")
+        self.close_button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.close_button.setFixedSize(16, 16)
+        self.close_button.clicked.connect(self.hide_dashboard)
 
         card_layout.addLayout(header_row)
         card_layout.addSpacing(5)
@@ -1385,6 +1453,97 @@ class DesktopWidget(QWidget):
         self.card.double_clicked.connect(self.open_config_manager)
         self.card.user_resized.connect(self._on_user_resized)
 
+        # 用定时器检查光标是否在卡片内，避免鼠标移到子控件上时
+        # 父控件的 leaveEvent 导致按钮闪烁。
+        self._hover_timer = QTimer(self)
+        self._hover_timer.setInterval(120)
+        self._hover_timer.timeout.connect(self._update_hover_state)
+
+    def _layout_overlay_controls(self) -> None:
+        if not hasattr(self, "close_button"):
+            return
+        card = self.card
+        self.close_button.move(max(12, card.width() - 12 - 16), 10)
+        self.close_button.raise_()
+
+        # +/− 面板贴着卡片右侧、垂直居中，位于卡片外的窗口边距里。
+        card_geom = card.geometry()
+        self.zoom_box.move(
+            card_geom.x() + card_geom.width() + 2,
+            card_geom.y() + (card_geom.height() - self.zoom_box.height()) // 2,
+        )
+        self.zoom_box.raise_()
+
+    def _update_hover_state(self) -> None:
+        if not self.isVisible():
+            return
+        global_pos = QCursor.pos()
+        # 卡片右侧多算 10px，方便从卡片移到 +/− 面板上时保持显示。
+        inside = self.card.rect().adjusted(0, 0, 10, 0).contains(
+            self.card.mapFromGlobal(global_pos)
+        )
+        if not inside and self.zoom_box.isVisible():
+            inside = self.zoom_box.rect().contains(
+                self.zoom_box.mapFromGlobal(global_pos)
+            )
+        if inside == self._zoom_visible:
+            return
+        self._zoom_visible = inside
+        self.zoom_box.setVisible(inside)
+        if inside:
+            self.zoom_box.raise_()
+            self._update_zoom_buttons_state()
+
+    def _read_font_scale(self) -> float:
+        value = self.settings.value("font/scale", None)
+        try:
+            scale = float(value)
+        except (TypeError, ValueError):
+            return 1.0
+        return min(ZOOM_MAX, max(ZOOM_MIN, scale))
+
+    def _update_zoom_buttons_state(self) -> None:
+        self.zoom_out_button.setEnabled(self._font_scale > ZOOM_MIN + 1e-6)
+        self.zoom_in_button.setEnabled(self._font_scale < ZOOM_MAX - 1e-6)
+        percent = round(self._font_scale * 100)
+        self.zoom_out_button.setToolTip(f"缩小字体（当前 {percent}%）")
+        self.zoom_in_button.setToolTip(f"放大字体（当前 {percent}%）")
+
+    def _change_font_scale(self, delta: float) -> None:
+        new_scale = round(
+            min(ZOOM_MAX, max(ZOOM_MIN, self._font_scale + delta)), 2
+        )
+        if abs(new_scale - self._font_scale) < 1e-6:
+            return
+        self._font_scale = new_scale
+        try:
+            self.settings.setValue("font/scale", new_scale)
+            self.settings.sync()
+        except (TypeError, OSError):
+            logger.debug("保存字号失败", exc_info=True)
+        self._apply_font_scale()
+        if not self._custom_size:
+            self._apply_natural_size()
+        else:
+            required = self._required_window_width()
+            if self.width() < required:
+                self.resize(required, self.height())
+
+    def _apply_font_scale(self) -> None:
+        scale = self._font_scale
+        self.header.setStyleSheet(f"font-size: {10.5 * scale:.1f}pt;")
+        self.chronometer.setStyleSheet(f"font-size: {9.0 * scale:.1f}pt;")
+        self.chronometer.setFixedHeight(max(12, round(16 * scale)))
+        self.card.row_height = max(12, round(ROW_HEIGHT * scale))
+        for line in self._line_widgets.values():
+            line.set_font_scale(scale)
+        if self.empty_label is not None:
+            self.empty_label.setStyleSheet(
+                f"font-size: {9.0 * scale:.1f}pt;"
+            )
+            self.empty_label.setFixedHeight(self.card.row_height)
+        self._update_zoom_buttons_state()
+
     def _clear_lines(self) -> None:
         while self.rows_layout.count():
             item = self.rows_layout.takeAt(0)
@@ -1409,14 +1568,19 @@ class DesktopWidget(QWidget):
 
         display_rows = self._display_rows()
         self.rows_layout.addStretch(1)
+        self.empty_label = None
         if not display_rows:
             empty = QLabel("还没有配置", self.rows_host)
             empty.setObjectName("EmptyLine")
             empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            empty.setFixedHeight(ROW_HEIGHT)
+            empty.setStyleSheet(
+                f"font-size: {9.0 * self._font_scale:.1f}pt;"
+            )
+            empty.setFixedHeight(self.card.row_height)
             empty.setAttribute(
                 Qt.WidgetAttribute.WA_TransparentForMouseEvents, True
             )
+            self.empty_label = empty
             self.rows_layout.addWidget(empty)
         else:
             for row in display_rows:
@@ -1424,6 +1588,7 @@ class DesktopWidget(QWidget):
                     row,
                     self._counts.get(row.id),
                     self.rows_host,
+                    font_scale=self._font_scale,
                 )
                 self._line_widgets[row.id] = line
                 self.rows_layout.addWidget(line)
@@ -1433,11 +1598,27 @@ class DesktopWidget(QWidget):
         if not self._custom_size:
             self._apply_natural_size()
 
+    def _title_width(self) -> int:
+        title_font = QFont("Microsoft YaHei UI")
+        title_font.setPointSizeF(10.5 * self._font_scale)
+        title_font.setWeight(QFont.Weight.Bold)
+        return QFontMetrics(title_font).horizontalAdvance(WIDGET_TITLE)
+
+    def _required_window_width(self) -> int:
+        # +128：左右各 64px，给右上角的缩放/关闭按钮留出空间，
+        # 字号放大后标题既不会被裁掉，也不会被悬浮按钮遮住。
+        card_width = max(CARD_WIDTH, self._title_width() + 128)
+        return card_width + SHADOW_MARGIN * 2 + ZOOM_GUTTER
+
     def _natural_window_size(self) -> tuple[int, int]:
         display_count = max(1, len(self._display_rows()))
-        # 32 外边距 + 20 卡片内边距 + 20 标题 + 9 间距 + 16 计时器
-        height = 97 + display_count * ROW_HEIGHT
-        width = CARD_WIDTH + SHADOW_MARGIN * 2
+        scale = self._font_scale
+        row_h = max(12, round(ROW_HEIGHT * scale))
+        header_h = max(16, round(20 * scale))
+        chrono_h = max(12, round(16 * scale))
+        # 32 外边距 + 20 卡片内边距 + 标题 + 9 间距 + 计时器
+        height = 61 + header_h + display_count * row_h + chrono_h
+        width = self._required_window_width()
         screen = QApplication.primaryScreen()
         if screen is not None:
             area = screen.availableGeometry()
@@ -1772,6 +1953,8 @@ class DesktopWidget(QWidget):
             self._on_desktop_layer = True
 
     def eventFilter(self, watched, event) -> bool:  # type: ignore[no-untyped-def]
+        if watched is self.card and event.type() == QEvent.Type.Resize:
+            self._layout_overlay_controls()
         if event.type() in (
             QEvent.Type.MouseButtonPress,
             QEvent.Type.KeyPress,
@@ -1793,13 +1976,18 @@ class DesktopWidget(QWidget):
         QTimer.singleShot(0, self._desktop_anchor.attach)
         self._desktop_settle_timer.start()
         self._chrono_timer.start()
+        self._hover_timer.start()
         self._update_chronometer()
+        QTimer.singleShot(0, self._layout_overlay_controls)
         QTimer.singleShot(0, self._refresh_if_stale)
 
     def hideEvent(self, event) -> None:  # type: ignore[no-untyped-def]
         self._auto_timer.stop()
         self._chrono_timer.stop()
         self._desktop_settle_timer.stop()
+        self._hover_timer.stop()
+        self._zoom_visible = False
+        self.zoom_box.hide()
         self._desktop_anchor.detach_timers()
         super().hideEvent(event)
 
@@ -2076,6 +2264,29 @@ QToolButton#CloseButton {
 QToolButton#CloseButton:hover {
     background: #FDECEA;
     color: #B3261E;
+}
+QWidget#ZoomPanel {
+    background: rgba(255, 255, 255, 238);
+    border: 1px solid #E3DAD2;
+    border-radius: 10px;
+}
+QToolButton#ZoomButton {
+    background: transparent;
+    border: none;
+    border-radius: 8px;
+    color: #5E7B72;
+    font-size: 10pt;
+    padding: 0;
+}
+QToolButton#ZoomButton:hover {
+    background: #E6F3EE;
+    color: #0A574C;
+}
+QToolButton#ZoomButton:pressed {
+    background: #D6EAE2;
+}
+QToolButton#ZoomButton:disabled {
+    color: #CFD8D3;
 }
 QMenu {
     background: #FFFFFF;
