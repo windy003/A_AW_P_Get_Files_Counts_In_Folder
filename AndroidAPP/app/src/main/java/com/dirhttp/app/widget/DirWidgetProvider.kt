@@ -90,6 +90,26 @@ class DirWidgetProvider : AppWidgetProvider() {
         appWidgetIds.forEach { WidgetConfigStore.delete(context, it) }
     }
 
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: android.os.Bundle
+    ) {
+        super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        val pendingResult = goAsync()
+        val appContext = context.applicationContext
+        EXECUTOR.execute {
+            try {
+                renderFromCache(appContext, appWidgetManager, appWidgetId)
+            } catch (e: Exception) {
+                Log.e(TAG, "Widget resize failed for $appWidgetId", e)
+            } finally {
+                pendingResult.finish()
+            }
+        }
+    }
+
     private fun refreshWidget(
         context: Context,
         appWidgetManager: AppWidgetManager,
@@ -133,6 +153,33 @@ class DirWidgetProvider : AppWidgetProvider() {
             buildDisplayLines(configs, mergedCounts),
             globalFontSize,
             refreshedAt
+        )
+    }
+
+    private fun renderFromCache(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        widgetId: Int
+    ) {
+        val configs = WidgetConfigStore.loadSet(context, widgetId)?.configs.orEmpty()
+        if (configs.isEmpty()) {
+            renderMissingConfig(context, appWidgetManager, widgetId)
+            return
+        }
+        val globalFontSize = configs.first().fontSizeSp.coerceIn(
+            WidgetConfig.MIN_FONT_SIZE,
+            WidgetConfig.MAX_FONT_SIZE
+        )
+        val cached = WidgetConfigStore.loadCachedCounts(context, widgetId)
+            ?.takeIf { it.size == configs.size }
+            ?: List(configs.size) { null }
+        renderLines(
+            context,
+            appWidgetManager,
+            widgetId,
+            buildDisplayLines(configs, cached),
+            globalFontSize,
+            WidgetConfigStore.lastRefresh(context, widgetId)
         )
     }
 
