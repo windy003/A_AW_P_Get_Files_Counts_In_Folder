@@ -8,6 +8,9 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.SystemClock
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
 import android.util.Log
 import android.util.TypedValue
 import android.widget.RemoteViews
@@ -234,15 +237,12 @@ class DirWidgetProvider : AppWidgetProvider() {
             val line = RemoteViews(context.packageName, R.layout.widget_line)
             val name = config.name.ifBlank { context.getString(R.string.widget_unnamed_config) }
             val value = countLine.count?.toString() ?: "--"
-            line.setTextViewText(R.id.widget_line_name, "$name:")
-            line.setTextViewText(R.id.widget_line_value, value)
-            line.setTextViewTextSize(
-                R.id.widget_line_name,
-                TypedValue.COMPLEX_UNIT_SP,
-                displayFontSize
+            line.setTextViewText(
+                R.id.widget_line_text,
+                buildLineText(context, name, value)
             )
             line.setTextViewTextSize(
-                R.id.widget_line_value,
+                R.id.widget_line_text,
                 TypedValue.COMPLEX_UNIT_SP,
                 displayFontSize
             )
@@ -252,6 +252,35 @@ class DirWidgetProvider : AppWidgetProvider() {
         updateChronometer(views, lastRefreshWallClock)
         attachEditorClick(context, views, widgetId)
         appWidgetManager.updateAppWidget(widgetId, views)
+    }
+
+    /**
+     * Builds a single "name:value" line so it wraps naturally inside the widget width instead
+     * of being clipped. Name and value keep their respective colors.
+     */
+    private fun buildLineText(
+        context: Context,
+        name: String,
+        value: String
+    ): CharSequence {
+        val builder = SpannableStringBuilder()
+        builder.append(name).append(':').append(value)
+        val valueStart = name.length + 1
+        builder.setSpan(
+            ForegroundColorSpan(context.getColor(R.color.widget_line_text)),
+            0,
+            valueStart,
+            Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        if (value.isNotEmpty()) {
+            builder.setSpan(
+                ForegroundColorSpan(context.getColor(R.color.widget_value_text)),
+                valueStart,
+                builder.length,
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+        return builder
     }
 
     private fun renderMissingConfig(
@@ -275,17 +304,11 @@ class DirWidgetProvider : AppWidgetProvider() {
         )
         val line = RemoteViews(context.packageName, R.layout.widget_line)
         line.setTextViewText(
-            R.id.widget_line_name,
+            R.id.widget_line_text,
             context.getString(R.string.widget_config_missing)
         )
-        line.setTextViewText(R.id.widget_line_value, "")
         line.setTextViewTextSize(
-            R.id.widget_line_name,
-            TypedValue.COMPLEX_UNIT_SP,
-            displayFontSize
-        )
-        line.setTextViewTextSize(
-            R.id.widget_line_value,
+            R.id.widget_line_text,
             TypedValue.COMPLEX_UNIT_SP,
             displayFontSize
         )
